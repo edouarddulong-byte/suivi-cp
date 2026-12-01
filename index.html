@@ -921,7 +921,7 @@ load();
   function show(){if(standalone||closed()||BOOT.mode==='none'||BOOT.demo)return;box.hidden=false;}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;go.hidden=false;txt.textContent='Accès direct depuis l\'écran d\'accueil, comme une vraie appli.';show();});
   window.addEventListener('appinstalled',function(){box.hidden=true;});
-  if(window.SCP_IOS&&!standalone){go.hidden=true;txt.innerHTML='Dans Safari, touchez '+SHARE+' <b style="display:inline">Partager</b> puis <b style="display:inline">« Sur l\'écran d\'accueil »</b>.';show();}
+  if(window.SCP_IOS&&!standalone){go.hidden=true;txt.innerHTML='Dans Safari, touchez '+SHARE+' <b style="display:inline">Partager</b> (dans le menu <b style="display:inline">⋯</b> si besoin), puis <b style="display:inline">« Sur l\'écran d\'accueil »</b>.';show();}
   else if(android&&!standalone){setTimeout(function(){if(!dp){go.hidden=true;txt.innerHTML='Ouvrez ce lien dans Chrome, puis menu <b style="display:inline">⋮</b> &gt; <b style="display:inline">Installer l\'appli</b>.';show();}},3000);}
   go.addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;box.hidden=true;});});
   no.addEventListener('click',function(){box.hidden=true;try{sessionStorage.setItem('scp_inst_no','1');}catch(e){}});
