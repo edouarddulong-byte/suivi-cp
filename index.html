@@ -361,7 +361,7 @@ function api(fn){
     return fetch(window.SCP_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
       .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'Erreur inconnue.');return j.data;},
-            function(){throw new Error('Connexion impossible. Vérifiez votre réseau puis réessayez.');});
+            function(){throw new Error('Connexion impossible. Vérifie ta connexion puis réessaie.');});
   }
   if(window.google&&google.script&&google.script.run){
     return new Promise(function(res,rej){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);r[fn].apply(r,args);});
@@ -397,7 +397,7 @@ function renderDirector(){
   var dur=(f.start&&f.end&&f.end>=f.start)?countDays(S.type,f.start,f.end,d.decompte):0;
   var c=d.counter;
   var h=topbar(me.firstName+' '+(me.lastName||''),me.restaurant)+'<div class="wrap">';
-  h+='<div class="card card-b"><div class="hello"><div class="avatar">'+esc(initials(me.firstName+' '+(me.lastName||'')))+'</div><div><div class="h1">Bonjour '+esc(me.firstName)+'</div><div class="lead">KFC '+esc(me.restaurant)+' · posez vos CP et jours de repos ici.</div></div></div>'+
+  h+='<div class="card card-b"><div class="hello"><div class="avatar">'+esc(initials(me.firstName+' '+(me.lastName||'')))+'</div><div><div class="h1">Bonjour '+esc(me.firstName)+'</div><div class="lead">KFC '+esc(me.restaurant)+' · pose tes CP et jours de repos ici.</div></div></div>'+
      '<div class="mini">'+(c?'<div class="cp"><b>'+fmtN(c.remaining)+' j</b>solde CP restant</div>'+(c.pending?'<div><b>'+fmtN(c.after)+' j</b>après demandes en attente</div>':''):'<div><b>—</b>solde CP à venir</div>')+
      '<div><b>'+pend+'</b>en attente</div><div><b>'+(next?esc(fd(next.start)):'—')+'</b>prochaine absence validée</div></div>'+
      (c?'<div class="muted" style="font-size:12px;margin-top:10px">Compteur : '+fmtN(c.start)+' j'+(c.since?' au '+esc(fd(c.since,true)):'')+(c.taken?', moins '+fmtN(c.taken)+' j de CP validés':'')+'.</div>':'')+'</div>';
@@ -406,10 +406,10 @@ function renderDirector(){
      '<div class="row2"><div class="field"><label class="f" for="fs">Du</label><input class="input" type="date" id="fs" min="'+today+'" value="'+esc(f.start)+'"></div>'+
      '<div class="field"><label class="f" for="fe">Au (inclus)</label><input class="input" type="date" id="fe" min="'+esc(f.start||today)+'" value="'+esc(f.end)+'"></div></div>'+
      '<div class="duration"><span>'+(S.type==='CP'?'Jours décomptés':'Durée')+'</span><b>'+(dur?esc(durLabel(dur,S.type,d.decompte)):'—')+'</b></div>'+
-     (S.type==='CP'&&c&&dur>c.after?'<div class="warnline">⚠ Cette demande dépasse votre solde ('+fmtN(c.after)+' j disponibles).</div>':'')+
+     (S.type==='CP'&&c&&dur>c.after?'<div class="warnline">⚠ Cette demande dépasse ton solde ('+fmtN(c.after)+' j disponibles).</div>':'')+
      '<div class="field"><label class="f" for="fc">Commentaire (facultatif)</label><textarea class="input" id="fc" maxlength="500" placeholder="Ex. : remplacement assuré par l\'adjoint">'+esc(f.comment)+'</textarea></div>'+
      '<button class="btn primary block" data-act="submit"'+(S.busy?' disabled':'')+'>'+(S.busy?'Envoi…':'Envoyer la demande')+'</button>'+
-     '<p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Votre superviseur est prévenu immédiatement. Vous recevrez sa réponse par e-mail.</p>'+
+     '<p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Ton superviseur est prévenu immédiatement. Tu recevras sa réponse par e-mail.</p>'+
      '</div></div>';
   h+='<div class="card"><div class="card-h"><h2>Mes demandes</h2><div class="spacer"></div><span class="muted" style="font-size:12px">Mise à jour automatique</span></div>';
   if(!d.requests.length){h+='<div class="empty"><div class="ic">🗓️</div>Aucune demande pour le moment.</div>';}
@@ -790,12 +790,12 @@ document.addEventListener('click',function(ev){
     case 'type': readForm(); S.type=v; render(); break;
     case 'submit':
       readForm();
-      if(!S.form.start||!S.form.end){toast('Indiquez les dates de début et de fin.',true);return;}
+      if(!S.form.start||!S.form.end){toast('Indique les dates de début et de fin.',true);return;}
       if(S.form.end<S.form.start){toast('La date de fin doit être après la date de début.',true);return;}
       render();
-      run(api('apiSubmit',T,{type:S.type,start:S.form.start,end:S.form.end,comment:S.form.comment}),'Demande envoyée à votre superviseur').then(function(ok){if(ok){S.form=null;render();}});
+      run(api('apiSubmit',T,{type:S.type,start:S.form.start,end:S.form.end,comment:S.form.comment}),'Demande envoyée à ton superviseur').then(function(ok){if(ok){S.form=null;render();}});
       break;
-    case 'dcancel': S.modal={kind:'confirm',title:'Annuler la demande ?',text:'Votre superviseur ne la verra plus.',btn:'Annuler la demande',go:function(){return run(api('apiCancel',T,id),'Demande annulée');}}; render(); break;
+    case 'dcancel': S.modal={kind:'confirm',title:'Annuler la demande ?',text:'Ton superviseur ne la verra plus.',btn:'Annuler la demande',go:function(){return run(api('apiCancel',T,id),'Demande annulée');}}; render(); break;
     case 'tab': S.tab=v; S.scrolled=false; render(); break;
     case 'filter': S.filter=v; render(); break;
     case 'ok': run(api('apiDecide',K,id,'valider',''),'Validée · ajoutée à votre Google Agenda'); break;
@@ -839,7 +839,7 @@ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&S.modal){
 /* ---------- chargement + rafraîchissement auto ---------- */
 function welcome(){
   return '<div class="card" style="max-width:420px;margin:15vh auto 0;padding:32px;text-align:center"><div class="logo" style="margin:0 auto;width:48px;height:48px;border-radius:12px;font-size:16px">CP</div>'+
-    '<h2 style="margin:16px 0 8px">Suivi CP</h2><p class="muted" style="margin:0">Ouvrez le lien personnel reçu par e-mail : l\'appli se règle toute seule sur votre espace.</p></div>';
+    '<h2 style="margin:16px 0 8px">Suivi CP</h2><p class="muted" style="margin:0">Ouvre le lien personnel reçu par e-mail : l\'appli se règle toute seule sur ton espace.</p></div>';
 }
 function load(){
   if(BOOT.mode==='none'){app.innerHTML='<div class="wrap">'+welcome()+'</div>';return Promise.resolve();}
@@ -884,7 +884,7 @@ var Mock=(function(){
   function find(id){return Q.filter(function(r){return r.id===id;})[0];}
   return {
     apiAdmin:admin, apiDirector:dir,
-    apiSubmit:function(tok,f){var d=me(tok);var di=D.indexOf(d);if(Q.some(function(r){return r.email===d.email&&(r.status==='Validée'||r.status==='En attente')&&r.start<=f.end&&r.end>=f.start;}))throw new Error('Vous avez déjà une demande sur ces dates.');Q.push({id:'D'+(seq++),createdAt:new Date().toISOString(),name:d.firstName+' '+d.lastName,email:d.email,restaurant:d.restaurant,type:f.type,start:f.start,end:f.end,days:countDays(f.type,f.start,f.end,'ouvres'),comment:f.comment,status:'En attente',reason:''});return dir(tok);},
+    apiSubmit:function(tok,f){var d=me(tok);var di=D.indexOf(d);if(Q.some(function(r){return r.email===d.email&&(r.status==='Validée'||r.status==='En attente')&&r.start<=f.end&&r.end>=f.start;}))throw new Error('Tu as déjà une demande sur ces dates.');Q.push({id:'D'+(seq++),createdAt:new Date().toISOString(),name:d.firstName+' '+d.lastName,email:d.email,restaurant:d.restaurant,type:f.type,start:f.start,end:f.end,days:countDays(f.type,f.start,f.end,'ouvres'),comment:f.comment,status:'En attente',reason:''});return dir(tok);},
     apiCancel:function(tok,id){find(id).status='Annulée';return dir(tok);},
     apiDecide:function(k,id,dec,why){var r=find(id);r.status=dec==='valider'?'Validée':'Refusée';r.reason=dec==='valider'?'':why;return admin();},
     apiAdminCancel:function(k,id){find(id).status='Annulée';return admin();},
@@ -919,10 +919,10 @@ load();
   var SHARE='<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Partager"><path d="M8 1.5v8.5M5 4.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   function closed(){try{return sessionStorage.getItem('scp_inst_no')==='1';}catch(e){return false;}}
   function show(){if(standalone||closed()||BOOT.mode==='none'||BOOT.demo)return;box.hidden=false;}
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;go.hidden=false;txt.textContent='Accès direct depuis l\'écran d\'accueil, comme une vraie appli.';show();});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;go.hidden=false;txt.textContent=(android||/mobi/i.test(navigator.userAgent))?'Accès direct depuis l\'écran d\'accueil, comme une vraie appli.':'Elle s\'ouvrira dans sa propre fenêtre, comme une vraie appli.';show();});
   window.addEventListener('appinstalled',function(){box.hidden=true;});
-  if(window.SCP_IOS&&!standalone){go.hidden=true;txt.innerHTML='Dans Safari, touchez '+SHARE+' <b style="display:inline">Partager</b> (dans le menu <b style="display:inline">⋯</b> si besoin), puis <b style="display:inline">« Sur l\'écran d\'accueil »</b>.';show();}
-  else if(android&&!standalone){setTimeout(function(){if(!dp){go.hidden=true;txt.innerHTML='Ouvrez ce lien dans Chrome, puis menu <b style="display:inline">⋮</b> &gt; <b style="display:inline">Installer l\'appli</b>.';show();}},3000);}
+  if(window.SCP_IOS&&!standalone){go.hidden=true;txt.innerHTML='Dans Safari, touche '+SHARE+' <b style="display:inline">Partager</b> (dans le menu <b style="display:inline">⋯</b> si besoin), puis <b style="display:inline">« Sur l\'écran d\'accueil »</b>.';show();}
+  else if(android&&!standalone){setTimeout(function(){if(!dp){go.hidden=true;txt.innerHTML='Ouvre ce lien dans Chrome, puis menu <b style="display:inline">⋮</b> &gt; <b style="display:inline">Installer l\'appli</b>.';show();}},3000);}
   go.addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;box.hidden=true;});});
   no.addEventListener('click',function(){box.hidden=true;try{sessionStorage.setItem('scp_inst_no','1');}catch(e){}});
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});
