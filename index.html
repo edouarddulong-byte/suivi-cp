@@ -262,6 +262,31 @@ textarea.input{resize:vertical;min-height:76px}
 .mc-x .s{display:none}
 @media (max-width:560px){.mc-x .l{display:none}.mc-x .s{display:inline}.mc{padding:26px 12px 12px}}
 .dtable td.r,.dtable th.r{text-align:right;white-space:nowrap}
+/* Mes CP de la période (directeur) : un mois par ligne, une case par semaine */
+.dcol{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pnav{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.pnav .btn.sm{padding:4px 10px}
+.pm{padding:4px 20px}
+.pm-r{display:grid;grid-template-columns:92px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line-2)}
+.pm-r:first-child{border-top:0}
+.pm-m{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.pm-m small{font-size:11px;color:var(--ink-3);margin-left:4px}
+.pm-m .s{display:none}
+.pm-r.now .pm-m{color:var(--ink);font-weight:700}
+.pm-w{display:flex;gap:4px;min-width:0}
+.wk{flex:0 1 34px;min-width:0;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink-3);background:var(--track);outline:none;cursor:default}
+.wk.mk-ok{background:var(--c);color:var(--on);font-weight:700}
+.wk.mk-pend{background:repeating-linear-gradient(135deg,var(--ch) 0 3px,transparent 3px 6px);color:var(--ink);font-weight:700}
+.wk.now{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink-3)}
+.wk.mk-pend.now{box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 2px var(--surface),0 0 0 3.5px var(--ink-3)}
+.wk[tabindex]:focus-visible{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand)}
+.pm-t{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.25}
+.pm-t b{display:block}
+.pm-t small{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.pm-t .z{color:var(--ink-3)}
+.pm-f{justify-content:space-between;align-items:center}
+.legend .sw.now{background:var(--track);box-shadow:0 0 0 1.5px var(--ink-3)}
+@media (max-width:480px){.pm{padding:4px 14px}.pm-r{grid-template-columns:50px minmax(0,1fr) 54px;gap:8px}.pm-m .l{display:none}.pm-m .s{display:inline}.pm-m small{display:block;margin:0;line-height:1}}
 /* Planning année */
 .yplan{overflow-x:auto}
 .yplan table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;min-width:900px;font-size:11px}
@@ -411,7 +436,7 @@ function renderDirector(){
      '<button class="btn primary block" data-act="submit"'+(S.busy?' disabled':'')+'>'+(S.busy?'Envoi…':'Envoyer la demande')+'</button>'+
      '<p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Ton superviseur est prévenu immédiatement. Tu recevras sa réponse par e-mail.</p>'+
      '</div></div>';
-  h+='<div class="card"><div class="card-h"><h2>Mes demandes</h2><div class="spacer"></div><span class="muted" style="font-size:12px">Mise à jour automatique</span></div>';
+  h+='<div class="dcol">'+dirPeriod()+'<div class="card"><div class="card-h"><h2>Mes demandes</h2><div class="spacer"></div><span class="muted" style="font-size:12px">Mise à jour automatique</span></div>';
   if(!d.requests.length){h+='<div class="empty"><div class="ic">🗓️</div>Aucune demande pour le moment.</div>';}
   else{h+='<div class="list">'+d.requests.map(function(r){
       return '<div class="item"><div class="main"><div class="t">'+tag(r.type)+' '+esc(range(r.start,r.end))+'</div>'+
@@ -419,7 +444,45 @@ function renderDirector(){
         (r.comment?'<div class="c">« '+esc(r.comment)+' »</div>':'')+(r.reason?'<div class="r">Motif : '+esc(r.reason)+'</div>':'')+
         '</div><div class="act">'+badge(r.status)+(r.status==='En attente'?'<button class="btn ghost sm danger" data-act="dcancel" data-id="'+r.id+'">Annuler</button>':'')+'</div></div>';
     }).join('')+'</div>';}
-  h+='</div></div></div>';
+  h+='</div></div></div></div>';
+  return h;
+}
+/* Mes CP de la période : mois par mois, une case par semaine (n° de semaine), au jour près dans chaque mois */
+function dirPeriod(){
+  var d=S.data, today=d.today, mode=d.decompte, cur=periodStart(today);
+  if(S.dpy==null)S.dpy=cur;
+  var py=S.dpy, ps=py+'-06-01', pe=(py+1)+'-05-31', W=yearWeeks(py), M=[], B=[], i;
+  for(i=0;i<12;i++){var a0=new Date(py,5+i,1);M.push({a:iso(a0),b:iso(new Date(py,6+i,0)),y:a0.getFullYear(),m:a0.getMonth(),ok:0,pe:0,w:[]});}
+  M.forEach(function(m,k){W.forEach(function(w){
+    var a=w.a>m.a?w.a:m.a, b=w.b<m.b?w.b:m.b;
+    if(a>b||!countDays('CP',a,b,mode))return; // semaine sans jour décompté dans ce mois
+    var x={a:a,b:b,n:w.n,wa:w.a,wb:w.b,mi:k,ok:0,pe:0};m.w.push(x);B.push(x);
+  });});
+  var T={ok:0,pe:0,past:0};
+  d.requests.forEach(function(r){
+    if(r.type!=='CP'||(r.status!=='Validée'&&r.status!=='En attente')||r.end<ps||r.start>pe)return;
+    var ok=r.status==='Validée';
+    split(r,B).forEach(function(v,k){if(!v)return;var x=B[k],m=M[x.mi];if(ok){x.ok+=v;m.ok+=v;T.ok+=v;}else{x.pe+=v;m.pe+=v;T.pe+=v;}});
+    if(ok&&today>=ps){var lim=today<pe?today:pe;if(r.start<=lim)T.past+=split(r,[{a:ps,b:lim}])[0];}
+  });
+  var curM=today.slice(0,7);
+  var h='<div class="card"><div class="card-h"><div><h2>Mes CP de la période</h2><div class="sub">Une case par semaine, avec son numéro</div></div><div class="spacer"></div>'+
+    '<div class="pnav"><button class="btn sm" data-act="cyprev" aria-label="Période précédente">‹</button><span>'+esc(cap(periodLabel(py)))+'</span><button class="btn sm" data-act="cynext" aria-label="Période suivante">›</button></div></div><div class="pm">';
+  M.forEach(function(m,k){
+    var key=m.y+'-'+('0'+(m.m+1)).slice(-2), yr=(k===0||m.m===0)?'<small>'+m.y+'</small>':'';
+    h+='<div class="pm-r'+(key===curM?' now':'')+'"><div class="pm-m"><span class="l">'+cap(MOISL[m.m])+'</span><span class="s">'+cap(MOIS[m.m])+'</span>'+yr+'</div><div class="pm-w">'+
+      m.w.map(function(x){
+        var now=x.a<=today&&x.b>=today?' now':'', part=(x.a!==x.wa||x.b!==x.wb)?' en '+MOISL[m.m]:'';
+        var tip='Semaine '+x.n+' · '+duAu(x.wa,x.wb);
+        if(!x.ok&&!x.pe)return '<span class="wk'+now+'" data-tip="'+esc(tip)+'">'+x.n+'</span>';
+        if(x.ok)tip+='\n'+fmtN(x.ok)+' j de CP '+(x.ok>1?'validés':'validé')+part;
+        if(x.pe)tip+='\n'+fmtN(x.pe)+' j de CP en attente'+part;
+        return '<span class="wk t-cp '+(x.ok?'mk-ok':'mk-pend')+now+'" tabindex="0" role="img" aria-label="'+esc(tip.replace(/\n/g,', '))+'" data-tip="'+esc(tip)+'">'+x.n+'</span>';
+      }).join('')+'</div><div class="pm-t">'+(m.ok?'<b>'+fmtN(m.ok)+' j</b>':(m.pe?'':'<span class="z">—</span>'))+(m.pe?'<small>'+(m.ok?'+ ':'')+fmtN(m.pe)+' j en att.</small>':'')+'</div></div>';
+  });
+  var fut=Math.round((T.ok-T.past)*2)/2;
+  h+='</div><div class="bal-f pm-f"><span>'+(T.ok||T.pe?'<b>'+fmtN(T.past)+' j</b> déjà pris'+(fut?' · <b>'+fmtN(fut)+' j</b> validés à venir':'')+(T.pe?' · <b>'+fmtN(T.pe)+' j</b> en attente':''):'Aucun CP posé sur cette période')+'</span>'+
+    '<div class="legend"><span><i class="sw t-cp mk-ok"></i>Validé</span><span><i class="sw t-cp mk-pend"></i>En attente</span>'+(py===cur?'<span><i class="sw now"></i>Cette semaine</span>':'')+'</div></div></div>';
   return h;
 }
 
@@ -809,6 +872,7 @@ document.addEventListener('click',function(ev){
       S.pyear=a==='ptoday'?periodStart(S.data.today):S.pyear+(a==='pnext'?1:-1); S.scrolled=false; render(); break;
     case 'print': hideTip(); window.print(); break;
     case 'dview': S.dview=v; render(); break;
+    case 'cyprev': case 'cynext': S.dpy+=(a==='cynext'?1:-1); render(); break;
     case 'gotab': S.tab=v; S.scrolled=false; render(); window.scrollTo(0,0); break;
     case 'goreq':
       S.tab='demandes'; S.filter='En attente'; S.resto=''; BOOT.focus=id; render();
@@ -876,7 +940,7 @@ var Mock=(function(){
   mk(0,'Repos',add(t,24),add(t,24),'En attente','Rendez-vous médical');
   var ps=(function(){var y=+t.slice(0,4),m=+t.slice(5,7);return (m>=6?y:y-1)+'-06-01';})();
   function P(n){return add(ps,n);}
-  [[3,21,25],[1,49,60],[0,63,74],[4,70,81],[2,77,88],[5,98,102],[1,119,123]].forEach(function(x){if(P(x[2])<add(t,-3))mk(x[0],'CP',P(x[1]),P(x[2]),'Validée','');});
+  [[3,21,25],[1,49,60],[0,63,74],[4,70,81],[2,77,88],[5,98,102],[1,119,123],[2,140,144]].forEach(function(x){if(P(x[2])<add(t,-3))mk(x[0],'CP',P(x[1]),P(x[2]),'Validée','');});
   [[3,259,263,'Validée'],[5,301,305,'En attente'],[1,329,333,'Validée']].forEach(function(x){if(P(x[1])>add(t,30))mk(x[0],'CP',P(x[1]),P(x[2]),x[3],'');});
   function me(tok){return D.filter(function(d){return d.token===tok;})[0];}
   function admin(){return {requests:Q.slice().reverse(),directors:D.map(function(d){return Object.assign({},d,{counter:d.solde?cnt(d):null});}),restaurants:R,types:['CP','Repos'],decompte:'ouvres',today:t};}
