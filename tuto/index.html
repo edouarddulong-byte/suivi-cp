@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Installer Suivi CP · tuto</title>
+<meta name="description" content="Comment installer l'appli Suivi CP sur Android, iPhone ou ordinateur, et comment poser une demande de CP.">
+<meta name="theme-color" content="#14161b">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Tuto des directeurs : une colonne de lecture, une étape = un texte puis l'écran correspondant. Mêmes couleurs que l'appli. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --ink:#14161b; --ink-2:#4a505c; --ink-3:#7b8290; --line:#e5e7eb;
+  --brand:#c8102e; --brand-soft:#fcecef; --brand-ink:#a50d26; --bezel:#14161b;
+  --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f1115; --surface:#171a20; --ink:#f1f3f6; --ink-2:#b7bdc8; --ink-3:#8a92a0; --line:#2a2f38;
+  --brand:#e0283f; --brand-soft:#3a1519; --brand-ink:#ff9aa8; --bezel:#05060a; color-scheme:dark }}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.bar{background:#14161b;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand img{width:32px;height:32px;border-radius:8px}
+.open{color:#fff;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 12px;white-space:nowrap}
+.open:hover{background:rgba(255,255,255,.08)}
+main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.15;font-weight:800}
+h2{font-size:22px;font-weight:800}
+h3{font-size:18px;line-height:1.35;font-weight:700}
+p{margin:0}
+.lead{color:var(--ink-2);margin-top:10px;max-width:60ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pills span{font-size:13px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.pick{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin:-10px 0}
+.pick-l{font-size:13px;color:var(--ink-3);margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{font:600 15px var(--f);border:0;background:transparent;color:var(--ink-2);padding:10px 8px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.seg button:focus-visible,.open:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:root[data-os="android"] .ios,:root[data-os="android"] .pc,
+:root[data-os="iphone"] .and,:root[data-os="iphone"] .pc,
+:root[data-os="ordinateur"] .and,:root[data-os="ordinateur"] .ios,
+:root[data-os="ordinateur"] .mob{display:none!important}
+:root:not([data-os="ordinateur"]) .pc-only{display:none!important}
+.sec{display:flex;flex-direction:column;gap:22px}
+.sec-h{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sec-h span{color:var(--ink-3);font-size:14px}
+.step{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step-h{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:-1px}
+.txt{display:flex;flex-direction:column;gap:8px;color:var(--ink-2);font-size:15.5px}
+.txt b{color:var(--ink)}
+.tip{font-size:14px;color:var(--ink-3);border-left:3px solid var(--line);padding-left:10px}
+.touch{display:inline-block;font-size:14px;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:5px 10px;align-self:flex-start}
+.vis{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.ill{font-size:12px;color:var(--ink-3);text-align:center;margin-top:-4px}
+/* Téléphone */
+.phone{width:260px;max-width:100%;background:var(--bezel);border-radius:36px;padding:9px;box-shadow:0 14px 34px rgba(16,24,40,.16)}
+.vis.two .phone{width:236px}
+.scr{position:relative;border-radius:28px;overflow:hidden;background:#fff;color:#16181d;height:500px;display:flex;flex-direction:column}
+.sb{flex:none;height:22px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;font:600 11px var(--f);color:#16181d;background:#fff}
+.sb.dark{background:#14161b;color:#fff}
+.sb i{display:inline-flex;gap:4px}
+.sb i b{display:inline-block;width:14px;height:8px;border-radius:2px;border:1.4px solid currentColor}
+.sb i em{display:inline-block;width:10px;height:8px;background:currentColor;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.shot{display:block;width:100%;flex:1;min-height:0;object-fit:cover;object-position:top}
+.urlbar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f1f3f4;border-bottom:1px solid #dfe1e5;font:500 11px var(--f);color:#3c4043}
+.urlbar .pill{flex:1;min-width:0;background:#fff;border-radius:14px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.safari{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px 12px;background:#f6f6f7;border-top:1px solid #e2e2e6;font:500 11px var(--f);color:#1c1c1e}
+.safari .pill{flex:1;min-width:0;background:#e7e7ea;border-radius:12px;padding:7px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.safari .more{width:30px;height:30px;border-radius:50%;background:#e7e7ea;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative}
+.ring{position:absolute;inset:-5px;border:2.5px solid rgba(200,16,46,.95);border-radius:inherit;animation:pulse 1.8s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{opacity:1;transform:scale(.94)}80%,100%{opacity:0;transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.ring{animation:none}}
+.layer{position:relative;flex:1;min-height:0}
+.bgshot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#16181d;border-radius:18px 18px 0 0;padding:10px 14px 16px}
+.grab{width:34px;height:4px;border-radius:2px;background:#d5d8de;margin:0 auto 12px}
+.approw{display:flex;align-items:center;gap:10px}
+.approw img{width:38px;height:38px;border-radius:9px}
+.approw b{display:block;font-size:13px}
+.approw small{display:block;font-size:10.5px;color:#6b7280;overflow-wrap:anywhere}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btns span{font:600 12px var(--f);padding:8px 14px;border-radius:18px;position:relative}
+.btns .ghost{color:#1a73e8}
+.btns .fill{background:#1a73e8;color:#fff}
+.circles{display:flex;gap:10px;margin-top:12px}
+.circles span{width:32px;height:32px;border-radius:50%;background:#e6e7eb}
+.list{margin-top:10px;border-radius:12px;background:#f2f2f6;overflow:hidden}
+.list div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 12px;font-size:12px;border-top:1px solid #e2e2e8;position:relative}
+.list div:first-child{border-top:0}
+.list div.hit{background:#fff;font-weight:600}
+.list svg{flex:none;width:14px;height:14px}
+.addscr{flex:1;background:#f2f2f6;padding:14px 12px;color:#16181d}
+.addbar{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:10px}
+.addbar .blue{color:#0a7aff;position:relative;padding:2px 6px;border-radius:6px}
+.addt{font-size:12px;font-weight:600;text-align:center;margin-bottom:12px}
+.field{background:#fff;border:1px solid #e2e2e8;border-radius:10px;padding:10px;display:flex;gap:10px;align-items:center}
+.field img{width:44px;height:44px;border-radius:10px;flex:none}
+.field b{font-size:13px;display:block;border-bottom:1px solid #e2e2e8;padding-bottom:4px;margin-bottom:4px}
+.field small{font-size:10.5px;color:#6b7280;display:block;overflow-wrap:anywhere}
+.home{position:absolute;inset:0;background:linear-gradient(160deg,#3b4a63 0%,#6c5b7b 55%,#c06c84 100%);padding:34px 16px 0;display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 9.5px var(--f);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.app i{display:block;width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.28)}
+.app .ic{position:relative;border-radius:11px}
+.app .ic img{width:44px;height:44px;border-radius:11px;display:block}
+.dock{margin-top:auto;margin-bottom:12px;background:rgba(255,255,255,.22);border-radius:22px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+.dock i{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.35)}
+/* Ordinateur */
+.win{width:100%;max-width:680px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 14px 34px rgba(16,24,40,.14);color:#16181d}
+.win-t{display:flex;align-items:center;gap:8px;background:#dee1e6;padding:6px 10px 0;font:500 11px var(--f)}
+.win-t .tab{background:#fff;border-radius:8px 8px 0 0;padding:6px 12px;display:flex;align-items:center;gap:6px;max-width:200px}
+.win-t .tab img{width:14px;height:14px;border-radius:3px}
+.win-t .ctl{margin-left:auto;display:flex;gap:14px;padding-bottom:6px;color:#3c4043}
+.win-a{display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;border-bottom:1px solid #e3e5e8;font:500 11.5px var(--f);color:#3c4043}
+.win-a .pill{flex:1;min-width:0;background:#f1f3f4;border-radius:14px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-a .inst{position:relative;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.win-a svg{width:16px;height:16px}
+.win-app{display:flex;align-items:center;gap:8px;background:#14161b;color:#fff;padding:7px 12px;font:600 11.5px var(--f)}
+.win-app img{width:16px;height:16px;border-radius:4px}
+.win-app .ctl{margin-left:auto;display:flex;gap:16px;opacity:.85}
+.win .body{position:relative}
+.win .body img.full{display:block;width:100%;height:auto}
+.dlg{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:min(320px,86%);background:#fff;color:#16181d;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.3);padding:16px}
+.dlg h4{margin:0 0 10px;font-size:14px}
+.taskbar{display:flex;justify-content:center;align-items:center;gap:10px;background:#e9ecf2;padding:8px;border-top:1px solid #d9dde4}
+.taskbar i{width:26px;height:26px;border-radius:6px;background:#cfd5df}
+.taskbar .ic{position:relative;border-radius:6px}
+.taskbar .ic img{width:26px;height:26px;border-radius:6px;display:block}
+/* Bon à savoir */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fact b{display:block;font-size:15px;margin-bottom:4px}
+.fact p{font-size:14px;color:var(--ink-2)}
+footer{color:var(--ink-3);font-size:13px;text-align:center}
+@media (max-width:540px){
+  .step{padding:16px}
+  .vis.two{gap:8px}
+  .vis.two .phone{width:calc(50% - 4px);border-radius:26px;padding:6px}
+  .vis.two .scr{height:380px;border-radius:21px}
+  .vis.two .field{flex-direction:column;text-align:center}
+  .circles span{width:24px;height:24px}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <div class="brand"><img src="../icons/icon-192.png" alt="">Suivi CP</div>
+  <a class="open" href="../">Ouvrir mon appli</a>
+</div></header>
+
+<main>
+  <section>
+    <h1>Installe ton appli Suivi CP</h1>
+    <p class="lead">Avec Suivi CP, tu poses tes CP et tes jours de repos en quelques secondes, tu vois ton solde à jour et tu reçois la réponse de ton superviseur par e-mail. L'installation prend une minute et se fait une seule fois.</p>
+    <div class="pills"><span>Pas de compte à créer</span><span>Pas de mot de passe</span><span>Rien à régler</span></div>
+  </section>
+
+  <div class="pick">
+    <div class="pick-l" id="pick-l">Choisis ton appareil</div>
+    <div class="seg" role="group" aria-labelledby="pick-l">
+      <button type="button" data-os="android" aria-pressed="true">Android</button>
+      <button type="button" data-os="iphone" aria-pressed="false">iPhone</button>
+      <button type="button" data-os="ordinateur" aria-pressed="false">Ordinateur</button>
+    </div>
+  </div>
+
+  <section class="sec" aria-labelledby="s1">
+    <div class="sec-h"><h2 id="s1">Installer l'appli</h2><span>4 étapes, une seule fois</span></div>
+
+    <article class="step">
+      <div class="step-h"><div class="num">1</div><h3>Ouvre l'e-mail «&nbsp;Ton appli Suivi CP&nbsp;»</h3></div>
+      <div class="txt">
+        <p>Ouvre-le <b class="mob">sur ton téléphone</b><b class="pc">sur ton ordinateur</b>, là où tu veux avoir l'appli. Puis <span class="mob">touche</span><span class="pc">clique sur</span> le bouton rouge.</p>
+      </div>
+      <span class="touch">«&nbsp;Ouvrir mon appli Suivi CP&nbsp;»</span>
+      <div class="vis mob">
+        <div class="phone"><div class="scr"><div class="sb"><span>10:52</span><i><em></em><b></b></i></div><img class="shot" src="img/mail-lien.jpg" alt="E-mail Ton appli Suivi CP avec le bouton Ouvrir mon appli Suivi CP"></div></div>
+      </div>
+      <div class="vis pc">
+        <div class="win"><div class="body"><img class="full" src="img/pc-mail.jpg" alt="E-mail Ton appli Suivi CP avec le bouton Ouvrir mon appli Suivi CP"></div></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-h"><div class="num">2</div><h3>L'appli s'ouvre sur ton espace</h3></div>
+      <div class="txt">
+        <p>Tu vois ton prénom, ton restaurant et ton solde de CP. Tu n'as rien à saisir.</p>
+        <p class="tip and">Si le lien s'ouvre dans l'appli Gmail ou Outlook, touche <b>⋮</b> puis «&nbsp;Ouvrir dans Chrome&nbsp;».</p>
+        <p class="tip ios">Si le lien s'ouvre dans l'appli Gmail ou Outlook, choisis «&nbsp;Ouvrir dans Safari&nbsp;» dans le menu de la page.</p>
+        <p class="tip pc">Utilise Chrome ou Edge. Firefox ne propose pas l'installation : copie le lien dans Chrome ou Edge.</p>
+      </div>
+      <div class="vis and">
+        <div class="phone"><div class="scr"><div class="sb"><span>10:52</span><i><em></em><b></b></i></div>
+          <div class="urlbar"><span class="pill">edouarddulong-byte.github.io/suivi-cp</span><b>⋮</b></div>
+          <img class="shot" src="img/and-browser.jpg" alt="Appli ouverte dans Chrome avec la bannière Installer Suivi CP"></div></div>
+      </div>
+      <div class="vis ios">
+        <div class="phone"><div class="scr"><div class="sb"><span>10:52</span><i><em></em><b></b></i></div>
+          <img class="shot" src="img/ios-browser.jpg" alt="Appli ouverte dans Safari avec la consigne pour l'ajouter à l'écran d'accueil">
+          <div class="safari"><span class="pill">edouarddulong-byte.github.io</span><span class="more">⋯</span></div></div></div>
+      </div>
+      <div class="vis pc">
+        <div class="win">
+          <div class="win-t"><span class="tab"><img src="../icons/favicon-32.png" alt="">Suivi CP</span><span class="ctl">— ▢ ✕</span></div>
+          <div class="win-a"><span>←</span><span class="pill">edouarddulong-byte.github.io/suivi-cp</span><span class="inst"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.5v4.5M6 7l2 2 2-2M5.5 14h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="body"><img class="full" src="img/pc-browser.jpg" alt="Appli ouverte dans Chrome avec la bannière Installer Suivi CP"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-h"><div class="num">3</div><h3><span class="and">Touche «&nbsp;Installer&nbsp;» et confirme</span><span class="ios">Ajoute-la à l'écran d'accueil</span><span class="pc">Clique sur «&nbsp;Installer&nbsp;» et confirme</span></h3></div>
+      <div class="txt and">
+        <p>Dans la bannière en bas, touche <b>Installer</b>. Chrome te demande de confirmer : touche encore <b>Installer</b>.</p>
+        <p class="tip">Pas de bannière ? Touche <b>⋮</b> en haut à droite, puis «&nbsp;Installer l'appli&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;».</p>
+      </div>
+      <div class="txt ios">
+        <p>Touche <b>⋯</b> en bas de Safari, puis <b>Partager</b>. Fais défiler et choisis <b>«&nbsp;Sur l'écran d'accueil&nbsp;»</b>. Garde le nom «&nbsp;Suivi CP&nbsp;» et touche <b>Ajouter</b>.</p>
+        <p class="tip">Sur les iPhone plus anciens, l'icône Partager (un carré avec une flèche vers le haut) est directement en bas de l'écran.</p>
+      </div>
+      <div class="txt pc">
+        <p>Dans la bannière en bas de la page, clique sur <b>Installer</b>, puis confirme avec <b>Installer</b>.</p>
+        <p class="tip">Pas de bannière ? Clique sur l'icône d'installation à droite de la barre d'adresse (un petit écran avec une flèche).</p>
+      </div>
+      <div class="vis and">
+        <div class="phone"><div class="scr"><div class="sb"><span>10:53</span><i><em></em><b></b></i></div>
+          <div class="layer"><img class="bgshot" src="img/and-browser.jpg" alt=""><div class="dim"></div>
+            <div class="sheet"><div class="grab"></div>
+              <div class="approw"><img src="../icons/icon-192.png" alt=""><div><b>Installer l'appli</b><small>Suivi CP · edouarddulong-byte.github.io</small></div></div>
+              <div class="btns"><span class="ghost">Annuler</span><span class="fill">Installer<span class="ring"></span></span></div>
+            </div></div></div></div>
+      </div>
+      <div class="vis two ios">
+        <div class="phone"><div class="scr"><div class="sb"><span>10:53</span><i><em></em><b></b></i></div>
+          <div class="layer"><img class="bgshot" src="img/ios-browser.jpg" alt=""><div class="dim"></div>
+            <div class="sheet"><div class="grab"></div>
+              <div class="approw"><img src="../icons/icon-192.png" alt=""><div><b>Suivi CP</b><small>edouarddulong-byte.github.io</small></div></div>
+              <div class="circles"><span></span><span></span><span></span><span></span></div>
+              <div class="list"><div>Copier</div><div>Ajouter aux signets</div>
+                <div class="hit">Sur l'écran d'accueil <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="ring" style="inset:2px;border-radius:9px"></span></div></div>
+            </div></div></div></div>
+        <div class="phone"><div class="scr"><div class="sb"><span>10:53</span><i><em></em><b></b></i></div>
+          <div class="addscr">
+            <div class="addbar"><span style="color:#0a7aff">Annuler</span><span class="blue">Ajouter<span class="ring" style="border-radius:8px"></span></span></div>
+            <div class="addt">Ajouter à l'écran d'accueil</div>
+            <div class="field"><img src="../icons/icon-192.png" alt=""><div style="min-width:0"><b>Suivi CP</b><small>edouarddulong-byte.github.io</small></div></div>
+          </div></div></div>
+      </div>
+      <div class="vis pc">
+        <div class="win">
+          <div class="win-t"><span class="tab"><img src="../icons/favicon-32.png" alt="">Suivi CP</span><span class="ctl">— ▢ ✕</span></div>
+          <div class="win-a"><span>←</span><span class="pill">edouarddulong-byte.github.io/suivi-cp</span><span class="inst"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.5v4.5M6 7l2 2 2-2M5.5 14h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ring" style="border-radius:7px"></span></span></div>
+          <div class="body"><img class="full" src="img/pc-browser.jpg" alt=""><div class="dim"></div>
+            <div class="dlg"><h4>Installer l'appli ?</h4>
+              <div class="approw"><img src="../icons/icon-192.png" alt=""><div><b>Suivi CP</b><small>edouarddulong-byte.github.io</small></div></div>
+              <div class="btns"><span class="fill">Installer<span class="ring"></span></span><span class="ghost">Annuler</span></div>
+            </div></div>
+        </div>
+      </div>
+      <p class="ill">Illustration : la fenêtre peut être un peu différente selon ton <span class="mob">téléphone</span><span class="pc">navigateur</span>.</p>
+    </article>
+
+    <article class="step">
+      <div class="step-h"><div class="num">4</div><h3><span class="mob">L'icône Suivi CP est sur ton téléphone</span><span class="pc">Suivi CP s'ouvre dans sa propre fenêtre</span></h3></div>
+      <div class="txt mob">
+        <p>L'icône rouge CP est sur ton écran d'accueil. Ouvre-la comme n'importe quelle appli : elle s'ouvre en plein écran, directement sur ton espace. Tu n'as plus besoin de l'e-mail.</p>
+      </div>
+      <div class="txt pc">
+        <p>L'appli s'ouvre dans sa propre fenêtre, sans onglets ni barre d'adresse. Sur Windows, tu la retrouves dans le menu Démarrer.</p>
+        <p class="tip">Pour l'avoir toujours sous la main : clic droit sur son icône dans la barre des tâches, puis «&nbsp;Épingler à la barre des tâches&nbsp;».</p>
+      </div>
+      <div class="vis mob">
+        <div class="phone"><div class="scr" style="background:#3b4a63"><div class="home">
+          <div class="grid">
+            <div class="app"><i></i>Horloge</div><div class="app"><i></i>Météo</div><div class="app"><i></i>Photos</div><div class="app"><i></i>Agenda</div>
+            <div class="app"><i></i>Plans</div><div class="app"><i></i>Notes</div><div class="app"><i></i>Réglages</div>
+            <div class="app"><span class="ic"><img src="../icons/icon-192.png" alt="Icône Suivi CP"><span class="ring" style="border-radius:13px"></span></span>Suivi CP</div>
+          </div>
+          <div class="dock"><i></i><i></i><i></i><i></i></div>
+        </div></div></div>
+      </div>
+      <div class="vis pc">
+        <div class="win">
+          <div class="win-app"><img src="../icons/favicon-32.png" alt="">Suivi CP<span class="ctl">— ▢ ✕</span></div>
+          <div class="body"><img class="full" src="img/pc-app.jpg" alt="Appli Suivi CP ouverte dans sa propre fenêtre"></div>
+          <div class="taskbar"><i></i><i></i><span class="ic"><img src="../icons/icon-192.png" alt="Icône Suivi CP dans la barre des tâches"><span class="ring" style="border-radius:8px"></span></span><i></i><i></i></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec" aria-labelledby="s2">
+    <div class="sec-h"><h2 id="s2">Utiliser l'appli</h2><span class="mob">pareil sur ordinateur</span><span class="pc-only">ici sur téléphone, c'est pareil sur ordinateur</span></div>
+
+    <article class="step">
+      <div class="step-h"><div class="num">5</div><h3>Pose ta demande</h3></div>
+      <div class="txt">
+        <p>Choisis <b>Congés payés</b> ou <b>Repos</b>, puis les dates. L'appli compte toute seule tes jours ouvrés : du lundi au vendredi, hors jours fériés. Ajoute un commentaire si besoin, par exemple qui assure le remplacement.</p>
+      </div>
+      <span class="touch">«&nbsp;Envoyer la demande&nbsp;»</span>
+      <div class="vis">
+        <div class="phone"><div class="scr"><div class="sb dark"><span>11:02</span><i><em></em><b></b></i></div><img class="shot" src="img/app-form.jpg" alt="Formulaire : du 14/12/2026 au 18/12/2026, 5 jours ouvrés"></div></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-h"><div class="num">6</div><h3>Reçois la réponse</h3></div>
+      <div class="txt">
+        <p>Ton superviseur est prévenu tout de suite. Quand il répond, tu reçois un e-mail avec les dates et ton nouveau solde, et ta demande passe de «&nbsp;En attente&nbsp;» à «&nbsp;Validée&nbsp;» ou «&nbsp;Refusée&nbsp;» dans l'appli.</p>
+        <p class="tip">Tant qu'une demande est en attente, tu peux l'annuler toi-même depuis «&nbsp;Mes demandes&nbsp;».</p>
+      </div>
+      <div class="vis two">
+        <div class="phone"><div class="scr"><div class="sb"><span>11:20</span><i><em></em><b></b></i></div><img class="shot" src="img/mail-ok.jpg" alt="E-mail Ta demande est validée, solde CP restant 17 jours"></div></div>
+        <div class="phone"><div class="scr"><div class="sb dark"><span>11:21</span><i><em></em><b></b></i></div><img class="shot" src="img/app-list.jpg" alt="Mes demandes : CP du 14 au 18 décembre, Validée"></div></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-h"><div class="num">7</div><h3>Suis ton compteur</h3></div>
+      <div class="txt">
+        <p><b>Solde CP restant</b> : ce qu'il te reste, CP validés déduits. Si tu as des demandes en attente, l'appli montre aussi ce qu'il te restera si elles sont validées.</p>
+        <p class="tip">Les jours de repos ne sont pas déduits de ton solde de CP.</p>
+      </div>
+      <div class="vis">
+        <div class="phone"><div class="scr"><div class="sb dark"><span>11:21</span><i><em></em><b></b></i></div><img class="shot" src="img/app-top.jpg" alt="Compteur : 17 jours de CP restants, prochaine absence lundi 14 décembre"></div></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec" aria-labelledby="s3">
+    <div class="sec-h"><h2 id="s3">Bon à savoir</h2></div>
+    <div class="facts">
+      <div class="fact"><b>Ton lien est personnel</b><p>Il ouvre ton espace à toi. Ne le transfère à personne.</p></div>
+      <div class="fact"><b>Ordinateur partagé</b><p>Sur un ordinateur que d'autres utilisent au restaurant, n'installe pas l'appli. Utilise plutôt ton téléphone.</p></div>
+      <div class="fact"><b>Nouveau téléphone ?</b><p>Demande à ton superviseur de te renvoyer l'e-mail, puis refais les étapes 1 à 3.</p></div>
+    </div>
+  </section>
+
+  <footer>Exemple avec un directeur fictif, Karim. Tes propres chiffres s'affichent dans ton appli.</footer>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement, btns=document.querySelectorAll('.seg button'), ok=['android','iphone','ordinateur'];
+  function set(os,push){
+    root.setAttribute('data-os',os);
+    btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-os')===os));});
+    if(push){try{history.replaceState(null,'','#'+os);}catch(e){}}
+  }
+  function guess(){
+    var ua=navigator.userAgent||'';
+    if(/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'iphone';
+    if(/android/i.test(ua))return 'android';
+    return 'ordinateur';
+  }
+  var h=(location.hash||'').slice(1);
+  set(ok.indexOf(h)>=0?h:guess(),false);
+  btns.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-os'),true);});});
+  window.addEventListener('hashchange',function(){var x=(location.hash||'').slice(1);if(ok.indexOf(x)>=0)set(x,false);});
+})();
+</script>
+</body>
+</html>
