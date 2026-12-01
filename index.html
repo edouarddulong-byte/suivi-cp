@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suivi CP</title>
-<meta name="description" content="Demandes de congés payés et de repos des directeurs.">
+<meta name="description" content="Demandes de congés payés des directeurs.">
 <meta name="theme-color" content="#14161b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -418,16 +418,17 @@ function renderDirector(){
   var d=S.data, me=d.director, today=d.today;
   var pend=d.requests.filter(function(r){return r.status==='En attente';}).length;
   var next=d.requests.filter(function(r){return r.status==='Validée'&&r.end>=today;}).sort(function(a,b){return a.start<b.start?-1:1;})[0];
+  if(d.types.indexOf(S.type)<0)S.type=d.types[0];
   var f=S.form||{start:'',end:'',comment:''};
   var dur=(f.start&&f.end&&f.end>=f.start)?countDays(S.type,f.start,f.end,d.decompte):0;
   var c=d.counter;
   var h=topbar(me.firstName+' '+(me.lastName||''),me.restaurant)+'<div class="wrap">';
-  h+='<div class="card card-b"><div class="hello"><div class="avatar">'+esc(initials(me.firstName+' '+(me.lastName||'')))+'</div><div><div class="h1">Bonjour '+esc(me.firstName)+'</div><div class="lead">KFC '+esc(me.restaurant)+' · pose tes CP et jours de repos ici.</div></div></div>'+
+  h+='<div class="card card-b"><div class="hello"><div class="avatar">'+esc(initials(me.firstName+' '+(me.lastName||'')))+'</div><div><div class="h1">Bonjour '+esc(me.firstName)+'</div><div class="lead">KFC '+esc(me.restaurant)+' · pose et suis tes CP ici.</div></div></div>'+
      '<div class="mini">'+(c?'<div class="cp"><b>'+fmtN(c.remaining)+' j</b>solde CP restant</div>'+(c.pending?'<div><b>'+fmtN(c.after)+' j</b>après demandes en attente</div>':''):'<div><b>—</b>solde CP à venir</div>')+
      '<div><b>'+pend+'</b>en attente</div><div><b>'+(next?esc(fd(next.start)):'—')+'</b>prochaine absence validée</div></div>'+
      (c?'<div class="muted" style="font-size:12px;margin-top:10px">Compteur : '+fmtN(c.start)+' j'+(c.since?' au '+esc(fd(c.since,true)):'')+(c.taken?', moins '+fmtN(c.taken)+' j de CP validés':'')+'.</div>':'')+'</div>';
   h+='<div class="grid-dir"><div class="card"><div class="card-h"><h2>Nouvelle demande</h2></div><div class="card-b">'+
-     '<div class="field"><label class="f">Type</label><div class="seg">'+d.types.map(function(t){return '<button type="button" data-act="type" data-v="'+t+'" class="'+(S.type===t?'on':'')+'">'+(t==='CP'?'Congés payés':'Repos')+'</button>';}).join('')+'</div></div>'+
+     (d.types.length>1?'<div class="field"><label class="f">Type</label><div class="seg">'+d.types.map(function(t){return '<button type="button" data-act="type" data-v="'+t+'" class="'+(S.type===t?'on':'')+'">'+(t==='CP'?'Congés payés':'Repos')+'</button>';}).join('')+'</div></div>':'')+
      '<div class="row2"><div class="field"><label class="f" for="fs">Du</label><input class="input" type="date" id="fs" min="'+today+'" value="'+esc(f.start)+'"></div>'+
      '<div class="field"><label class="f" for="fe">Au (inclus)</label><input class="input" type="date" id="fe" min="'+esc(f.start||today)+'" value="'+esc(f.end)+'"></div></div>'+
      '<div class="duration"><span>'+(S.type==='CP'?'Jours décomptés':'Durée')+'</span><b>'+(dur?esc(durLabel(dur,S.type,d.decompte)):'—')+'</b></div>'+
@@ -614,7 +615,10 @@ function yearWeeks(py){
   }
   return W;
 }
-function legend(){return '<div class="legend"><span><i class="sw t-cp mk-ok"></i>CP validé</span><span><i class="sw t-rp mk-ok"></i>Repos validé</span><span><i class="sw pend-n mk-pend"></i>En attente</span></div>';}
+function legend(){
+  if(S.data.requests.some(function(r){return r.type==='Repos';}))return '<div class="legend"><span><i class="sw t-cp mk-ok"></i>CP validé</span><span><i class="sw t-rp mk-ok"></i>Repos validé</span><span><i class="sw pend-n mk-pend"></i>En attente</span></div>';
+  return '<div class="legend"><span><i class="sw t-cp mk-ok"></i>CP validé</span><span><i class="sw t-cp mk-pend"></i>CP en attente</span></div>';
+}
 function pviewToggle(){return '<div class="seg inline" role="group" aria-label="Affichage"><button data-act="pview" data-v="mois" class="'+(S.pview!=='annee'?'on':'')+'">Mois</button><button data-act="pview" data-v="annee" class="'+(S.pview==='annee'?'on':'')+'">Année</button></div>';}
 var IC={
   clock:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6V8l2.4 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -933,18 +937,15 @@ var Mock=(function(){
   function cnt(d){var tk=0,pe=0;Q.forEach(function(r){if(r.email!==d.email||r.type!=='CP'||r.start<d.soldeAu)return;if(r.status==='Validée')tk+=r.days;else if(r.status==='En attente')pe+=r.days;});var s=Number(d.solde);return {start:s,since:d.soldeAu,taken:tk,pending:pe,remaining:s-tk,after:s-tk-pe};}
   mk(3,'CP',add(t,-2),add(t,2),'Validée','');
   mk(0,'CP',add(t,9),add(t,15),'Validée','Vacances en famille');
-  mk(4,'Repos',add(t,5),add(t,5),'Validée','');
   mk(1,'CP',add(t,-20),add(t,-16),'Refusée','','Audit prévu cette semaine-là');
   mk(2,'CP',add(t,12),add(t,19),'En attente','Remplacement assuré par mon adjoint');
-  mk(5,'Repos',add(t,3),add(t,4),'En attente','');
-  mk(0,'Repos',add(t,24),add(t,24),'En attente','Rendez-vous médical');
   var ps=(function(){var y=+t.slice(0,4),m=+t.slice(5,7);return (m>=6?y:y-1)+'-06-01';})();
   function P(n){return add(ps,n);}
   [[3,21,25],[1,49,60],[0,63,74],[4,70,81],[2,77,88],[5,98,102],[1,119,123],[2,140,144]].forEach(function(x){if(P(x[2])<add(t,-3))mk(x[0],'CP',P(x[1]),P(x[2]),'Validée','');});
   [[3,259,263,'Validée'],[5,301,305,'En attente'],[1,329,333,'Validée']].forEach(function(x){if(P(x[1])>add(t,30))mk(x[0],'CP',P(x[1]),P(x[2]),x[3],'');});
   function me(tok){return D.filter(function(d){return d.token===tok;})[0];}
-  function admin(){return {requests:Q.slice().reverse(),directors:D.map(function(d){return Object.assign({},d,{counter:d.solde?cnt(d):null});}),restaurants:R,types:['CP','Repos'],decompte:'ouvres',today:t};}
-  function dir(tok){var d=me(tok);return {director:d,counter:d.solde?cnt(d):null,decompte:'ouvres',types:['CP','Repos'],requests:Q.filter(function(r){return r.email===d.email;}).reverse(),today:t};}
+  function admin(){return {requests:Q.slice().reverse(),directors:D.map(function(d){return Object.assign({},d,{counter:d.solde?cnt(d):null});}),restaurants:R,types:['CP'],decompte:'ouvres',today:t};}
+  function dir(tok){var d=me(tok);return {director:d,counter:d.solde?cnt(d):null,decompte:'ouvres',types:['CP'],requests:Q.filter(function(r){return r.email===d.email;}).reverse(),today:t};}
   function find(id){return Q.filter(function(r){return r.id===id;})[0];}
   return {
     apiAdmin:admin, apiDirector:dir,

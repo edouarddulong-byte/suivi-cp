@@ -1,7 +1,7 @@
 {
   "name": "Suivi CP",
   "short_name": "Suivi CP",
-  "description": "Demandes de congés payés et de repos des directeurs.",
+  "description": "Demandes de congés payés des directeurs.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
