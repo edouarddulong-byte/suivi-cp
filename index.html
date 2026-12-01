@@ -180,6 +180,12 @@ textarea.input{resize:vertical;min-height:76px}
 .linkbox{display:flex;gap:6px}
 .mini .cp b{color:var(--brand)}
 .warnline{color:var(--warn);font-size:13px;margin:-8px 0 16px}
+/* Résultat de l'envoi : reste affiché (un toast de 3 s passait inaperçu) */
+.formmsg{font-size:13px;line-height:1.45;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.formmsg b{font-weight:700}
+.formmsg.err{background:var(--no-soft);color:var(--no)}
+.formmsg.ok{background:var(--ok-soft);color:var(--ok)}
+.formmsg.warn{background:var(--warn-soft);color:var(--warn)}
 .cnt b{font-variant-numeric:tabular-nums}
 .cnt .neg{color:var(--no)}
 @media (max-width:520px){.hide-sm{display:none}}
@@ -354,7 +360,7 @@ var BOOT = (function(){
 <script>
 (function(){
 "use strict";
-var S = { data:null, tab:(BOOT.focus?'demandes':'dash'), filter:'En attente', resto:'', month:null, pview:'mois', pyear:null, dview:'chart', type:'CP', modal:null, busy:false };
+var S = { data:null, tab:(BOOT.focus?'demandes':'dash'), filter:'En attente', resto:'', month:null, pview:'mois', pyear:null, dview:'chart', type:'CP', modal:null, busy:false, fmsg:null, fann:false, lastErr:'' };
 var app = document.getElementById('app');
 
 /* ---------- utilitaires ---------- */
@@ -434,7 +440,8 @@ function renderDirector(){
      '<div class="duration"><span>'+(S.type==='CP'?'Jours décomptés':'Durée')+'</span><b>'+(dur?esc(durLabel(dur,S.type,d.decompte)):'—')+'</b></div>'+
      (S.type==='CP'&&c&&dur>c.after?'<div class="warnline">⚠ Cette demande dépasse ton solde ('+fmtN(c.after)+' j disponibles).</div>':'')+
      '<div class="field"><label class="f" for="fc">Commentaire (facultatif)</label><textarea class="input" id="fc" maxlength="500" placeholder="Ex. : remplacement assuré par l\'adjoint">'+esc(f.comment)+'</textarea></div>'+
-     '<button class="btn primary block" data-act="submit"'+(S.busy?' disabled':'')+'>'+(S.busy?'Envoi…':'Envoyer la demande')+'</button>'+
+     formMsg()+
+     '<button class="btn primary block" data-act="submit"'+(S.busy?' disabled':'')+'>'+(S.busy?'Envoi en cours…':'Envoyer la demande')+'</button>'+
      '<p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Ton superviseur est prévenu immédiatement. Tu recevras sa réponse par e-mail.</p>'+
      '</div></div>';
   h+='<div class="dcol">'+dirPeriod()+'<div class="card"><div class="card-h"><h2>Mes demandes</h2><div class="spacer"></div><span class="muted" style="font-size:12px">Mise à jour automatique</span></div>';
@@ -448,6 +455,14 @@ function renderDirector(){
   h+='</div></div></div></div>';
   return h;
 }
+/* Message sous le formulaire : erreur ou confirmation, jusqu'à la prochaine modification du formulaire.
+   role=alert seulement au rendu qui suit l'envoi (sinon le lecteur d'écran le relirait à chaque rafraîchissement). */
+function formMsg(){
+  var m=S.fmsg; if(!m)return '';
+  var ann=S.fann; S.fann=false;
+  return '<div class="formmsg '+m.kind+'"'+(ann?' role="alert"':'')+'>'+m.html+'</div>';
+}
+function setFormMsg(kind,html){S.fmsg=kind?{kind:kind,html:html}:null;S.fann=!!kind;}
 /* Mes CP de la période : mois par mois, une case par semaine (n° de semaine), au jour près dans chaque mois */
 function dirPeriod(){
   var d=S.data, today=d.today, mode=d.decompte, cur=periodStart(today);
@@ -836,11 +851,14 @@ function renderModal(){
 }
 
 /* ---------- actions ---------- */
-function run(p,okMsg){
-  S.busy=true;
+function run(p,okMsg,inline){
+  S.busy=true; S.lastErr='';
   return p.then(function(data){S.busy=false;if(data&&typeof data==='object')S.data=data;S.modal=null;render();if(okMsg)toast(okMsg);return true;})
-   .catch(function(e){S.busy=false;render();toast(errMsg(e),true);return false;});
+   .catch(function(e){S.busy=false;S.lastErr=errMsg(e);render();if(!inline)toast(S.lastErr,true);return false;});
 }
+/* Actions qui écrivent : une seule à la fois (avant, un double clic envoyait 2 ou 3 fois la même action). */
+var WRITE_ACTS=/^(submit|ok|refuse-go|confirm-go|dsave)$/;
+function hhmm(){var n=new Date();return ('0'+n.getHours()).slice(-2)+'h'+('0'+n.getMinutes()).slice(-2);}
 function readForm(){S.form={start:val('fs'),end:val('fe'),comment:val('fc')};}
 function val(id){var e=document.getElementById(id);return e?e.value:'';}
 
@@ -850,17 +868,28 @@ document.addEventListener('click',function(ev){
   if(el.hasAttribute('data-stop'))return;
   var a=el.getAttribute('data-act');
   if(a==='close'&&ev.target!==el)return; // clic dans la fenêtre
+  if(WRITE_ACTS.test(a)){if(S.busy||el.disabled)return; if(a!=='submit')el.disabled=true;}
   var id=el.getAttribute('data-id'), v=el.getAttribute('data-v'), t=el.getAttribute('data-t');
   var K=BOOT.key, T=BOOT.token;
   switch(a){
     case 'pv': BOOT.mode=v; BOOT.token='t2'; S.data=null; S.form=null; load(); break;
-    case 'type': readForm(); S.type=v; render(); break;
+    case 'type': readForm(); S.type=v; setFormMsg(); render(); break;
     case 'submit':
       readForm();
-      if(!S.form.start||!S.form.end){toast('Indique les dates de début et de fin.',true);return;}
-      if(S.form.end<S.form.start){toast('La date de fin doit être après la date de début.',true);return;}
-      render();
-      run(api('apiSubmit',T,{type:S.type,start:S.form.start,end:S.form.end,comment:S.form.comment}),'Demande envoyée à ton superviseur').then(function(ok){if(ok){S.form=null;render();}});
+      var fm=S.form, bad=!fm.start||!fm.end?'Indique les dates de début et de fin.':
+        fm.end<fm.start?'La date de fin doit être après la date de début.':
+        fm.end<S.data.today?'Ces dates sont déjà passées.':
+        !countDays(S.type,fm.start,fm.end,S.data.decompte)?'Aucun jour de CP à décompter sur ces dates (week-end ou jour férié).':'';
+      if(bad){setFormMsg('err','<b>Demande non envoyée.</b> '+esc(bad));render();return;}
+      setFormMsg(); S.busy=true; render();
+      run(api('apiSubmit',T,{type:S.type,start:fm.start,end:fm.end,comment:fm.comment}),'',true).then(function(ok){
+        if(ok){
+          S.form=null;
+          if(S.data.notice==='mail')setFormMsg('warn','<b>Demande enregistrée à '+hhmm()+'</b>, mais l\'e-mail à ton superviseur n\'est pas parti. Il la verra dans sa console ; préviens-le si c\'est urgent.');
+          else setFormMsg('ok','<b>✓ Demande envoyée à '+hhmm()+'.</b> Ton superviseur est prévenu par e-mail. Tu la retrouves dans «&nbsp;Mes demandes&nbsp;», en attente de sa réponse.');
+        }else setFormMsg('err','<b>Demande non envoyée.</b> '+esc(S.lastErr));
+        render();
+      });
       break;
     case 'dcancel': S.modal={kind:'confirm',title:'Annuler la demande ?',text:'Ton superviseur ne la verra plus.',btn:'Annuler la demande',go:function(){return run(api('apiCancel',T,id),'Demande annulée');}}; render(); break;
     case 'tab': S.tab=v; S.scrolled=false; render(); break;
@@ -900,7 +929,7 @@ document.addEventListener('click',function(ev){
 });
 document.addEventListener('change',function(ev){
   if(ev.target.getAttribute('data-act')==='resto'){S.resto=ev.target.value;render();}
-  if(ev.target.id==='fs'||ev.target.id==='fe'){readForm();if(S.form.start&&(!S.form.end||S.form.end<S.form.start))S.form.end=S.form.start;render();}
+  if(ev.target.id==='fs'||ev.target.id==='fe'){readForm();if(S.form.start&&(!S.form.end||S.form.end<S.form.start))S.form.end=S.form.start;setFormMsg();render();}
 });
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&S.modal){S.modal=null;render();}});
 
