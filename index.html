@@ -28,6 +28,7 @@ if(!SCP_IOS){var l=document.createElement('link');l.rel='manifest';l.href='manif
   --mute:#6b7280; --mute-soft:#eff1f4; --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
   --radius:14px;
   --cp:#c8102e; --cp-h:rgba(200,16,46,.28); --rp:#1f6fd6; --rp-h:rgba(31,111,214,.28); --on-rp:#ffffff; --track:#e9ecf0;
+  --cp-l:#e26a7a;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -36,6 +37,7 @@ if(!SCP_IOS){var l=document.createElement('link');l.rel='manifest';l.href='manif
     --top:#0b0c0f; --ok:#3fbf7f; --ok-soft:#13291e; --warn:#f0a43a; --warn-soft:#2e2111; --no:#f26b5f; --no-soft:#331816;
     --mute:#9aa2af; --mute-soft:#232831; --shadow:none;
     --cp:#e0283f; --cp-h:rgba(224,40,63,.38); --rp:#338ced; --rp-h:rgba(51,140,237,.38); --on-rp:#0b0c0f; --track:#2a2f38;
+    --cp-l:#a8293a;
   }
 }
 :root[data-theme="dark"]{
@@ -44,6 +46,7 @@ if(!SCP_IOS){var l=document.createElement('link');l.rel='manifest';l.href='manif
   --top:#0b0c0f; --ok:#3fbf7f; --ok-soft:#13291e; --warn:#f0a43a; --warn-soft:#2e2111; --no:#f26b5f; --no-soft:#331816;
   --mute:#9aa2af; --mute-soft:#232831; --shadow:none;
   --cp:#e0283f; --cp-h:rgba(224,40,63,.38); --rp:#338ced; --rp-h:rgba(51,140,237,.38); --on-rp:#0b0c0f; --track:#2a2f38;
+  --cp-l:#a8293a;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -196,6 +199,29 @@ textarea.input{resize:vertical;min-height:76px}
 .mk-ok{background:var(--c)}
 .mk-pend{background:repeating-linear-gradient(135deg,var(--ch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--c)}
 .sw.trk{background:var(--track)}
+.mk-plan{background:var(--cp-l)}
+/* Encart CP par directeur : CP totaux = pris + planifiés + à poser */
+.dcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:16px 20px}
+.dcp{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--surface)}
+.dcp.flat{border:0;border-radius:0;padding:0;margin-top:18px;background:transparent}
+.dcp-h{display:flex;align-items:center;gap:10px;min-width:0}
+.dcp-h .nm{min-width:0}
+.dcp-h .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcp-h .nm span{display:block;font-size:12px;color:var(--ink-3)}
+.dcp .mtrack{padding:2px 0}
+.dcp-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dcp-n>div{min-width:0}
+.dcp-n b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.dcp-n span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-3);margin-top:3px;white-space:nowrap}
+.dcp-n span i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.dcp-n span i.trk-sw{background:var(--track);box-shadow:inset 0 0 0 1px var(--ink-3)}
+.dcp-card{margin-bottom:16px}
+.dcp-n .neg b{color:var(--no)}
+.dcp-f{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.dcp-f i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.dcp-f .neg{color:var(--no);font-weight:600}
+.dcp-none{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-3)}
+@media (max-width:380px){.dcp-n b{font-size:17px}.dcp-n span{font-size:11px}}
 .sw.pend-n{--c:var(--ink-3);--ch:rgba(128,135,150,.4)}
 .seg.inline{display:inline-grid;grid-template-columns:repeat(2,auto);width:auto}
 .seg.inline button{padding:5px 12px;font-size:13px}
@@ -325,7 +351,7 @@ textarea.input{resize:vertical;min-height:76px}
 /* Impression */
 @media print{
   @page{size:A4 landscape;margin:8mm}
-  :root:not([data-print]),:root[data-theme]{--bg:#fff;--surface:#fff;--surface-2:#f6f7f9;--ink:#14161b;--ink-2:#4a505c;--ink-3:#6b7280;--line:#d5d8de;--line-2:#e6e8ec;--brand:#c8102e;--brand-soft:#fcecef;--warn:#a85d00;--cp:#c8102e;--cp-h:rgba(200,16,46,.28);--rp:#1f6fd6;--rp-h:rgba(31,111,214,.28);--on-rp:#fff;--track:#e9ecf0;--shadow:none}
+  :root:not([data-print]),:root[data-theme]{--bg:#fff;--surface:#fff;--surface-2:#f6f7f9;--ink:#14161b;--ink-2:#4a505c;--ink-3:#6b7280;--line:#d5d8de;--line-2:#e6e8ec;--brand:#c8102e;--brand-soft:#fcecef;--warn:#a85d00;--cp:#c8102e;--cp-h:rgba(200,16,46,.28);--rp:#1f6fd6;--rp-h:rgba(31,111,214,.28);--on-rp:#fff;--track:#e9ecf0;--cp-l:#e26a7a;--shadow:none}
   html,body{background:#fff}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .topbar,.preview,.kpis,.tabs,.h1,.lead,.plan-h .btn,.plan-h .seg,.plan-h .m,.toast,.tip,.ov,.noprint{display:none!important}
@@ -422,7 +448,6 @@ function render(){
 /* ----- directeur ----- */
 function renderDirector(){
   var d=S.data, me=d.director, today=d.today;
-  var pend=d.requests.filter(function(r){return r.status==='En attente';}).length;
   var next=d.requests.filter(function(r){return r.status==='Validée'&&r.end>=today;}).sort(function(a,b){return a.start<b.start?-1:1;})[0];
   if(d.types.indexOf(S.type)<0)S.type=d.types[0];
   var f=S.form||{start:'',end:'',comment:''};
@@ -430,9 +455,7 @@ function renderDirector(){
   var c=d.counter;
   var h=topbar(me.firstName+' '+(me.lastName||''),me.restaurant)+'<div class="wrap">';
   h+='<div class="card card-b"><div class="hello"><div class="avatar">'+esc(initials(me.firstName+' '+(me.lastName||'')))+'</div><div><div class="h1">Bonjour '+esc(me.firstName)+'</div><div class="lead">KFC '+esc(me.restaurant)+' · pose et suis tes CP ici.</div></div></div>'+
-     '<div class="mini">'+(c?'<div class="cp"><b>'+fmtN(c.remaining)+' j</b>solde CP restant</div>'+(c.pending?'<div><b>'+fmtN(c.after)+' j</b>après demandes en attente</div>':''):'<div><b>—</b>solde CP à venir</div>')+
-     '<div><b>'+pend+'</b>en attente</div><div><b>'+(next?esc(fd(next.start)):'—')+'</b>prochaine absence validée</div></div>'+
-     (c?'<div class="muted" style="font-size:12px;margin-top:10px">Compteur : '+fmtN(c.start)+' j'+(c.since?' au '+esc(fd(c.since,true)):'')+(c.taken?', moins '+fmtN(c.taken)+' j de CP validés':'')+'.</div>':'')+'</div>';
+     cpBox(me,cpQuad(c,d.requests,function(){return true;},today),false,next?'<span>'+(next.start<=today?'En CP jusqu\'au '+esc(sd(next.end)):'Prochains CP : '+esc(sd(next.start)))+'</span>':'')+'</div>';
   h+='<div class="grid-dir"><div class="card"><div class="card-h"><h2>Nouvelle demande</h2></div><div class="card-b">'+
      (d.types.length>1?'<div class="field"><label class="f">Type</label><div class="seg">'+d.types.map(function(t){return '<button type="button" data-act="type" data-v="'+t+'" class="'+(S.type===t?'on':'')+'">'+(t==='CP'?'Congés payés':'Repos')+'</button>';}).join('')+'</div></div>':'')+
      '<div class="row2"><div class="field"><label class="f" for="fs">Du</label><input class="input" type="date" id="fs" min="'+today+'" value="'+esc(f.start)+'"></div>'+
@@ -643,32 +666,59 @@ var IC={
   info:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".9" fill="currentColor"/></svg>'
 };
 
+/* ----- encart CP par directeur -----
+   CP totaux = solde saisi (onglet Directeurs). Pris = CP validés déjà passés (aujourd'hui compris).
+   Planifiés = CP validés à venir + demandes en attente. À poser = totaux - pris - planifiés.
+   Même règle que le compteur : seuls les CP qui commencent à partir de la date du solde comptent. */
+function cpQuad(c,reqs,mine,today){
+  var since=c&&c.since?c.since:'', pris=0, fut=0, pend=0;
+  reqs.forEach(function(r){
+    if(r.type!=='CP'||!mine(r)||(since&&r.start<since))return;
+    var n=Number(r.days)||0;
+    if(r.status==='En attente'){pend+=n;return;}
+    if(r.status!=='Validée')return;
+    var p=r.end<=today?n:r.start>today?0:split(r,[{a:r.start,b:today}])[0];
+    pris+=p; fut+=n-p;
+  });
+  var tot=c?Number(c.start):null;
+  return {tot:tot,since:since,pris:pris,fut:fut,pend:pend,plan:fut+pend,apos:tot==null?null:tot-pris-fut-pend};
+}
+function cpBox(x,q,admin,extra){
+  var nm=(x.firstName+' '+(x.lastName||'')).trim(), h='<div class="dcp'+(admin?'':' flat')+'">';
+  if(admin)h+='<div class="dcp-h"><div class="avatar">'+esc(initials(nm))+'</div><div class="nm"><b>'+esc(nm)+'</b><span>'+esc(x.restaurant)+'</span></div></div>';
+  if(q.tot==null||isNaN(q.tot))return h+'<div class="dcp-none">'+(admin?'<span>Solde CP non renseigné</span><button class="btn ghost sm" data-act="dedit" data-t="'+esc(x.token)+'">Renseigner</button>':'<span>Ton solde CP n\'est pas encore renseigné par ton superviseur.</span>')+'</div></div>';
+  var segs=[[q.pris,'t-cp mk-ok'],[q.fut,'t-cp mk-plan'],[q.pend,'t-cp mk-pend'],[Math.max(0,q.apos),'trk']].filter(function(v){return v[0]>0;});
+  if(!segs.length)segs=[[1,'trk']];
+  var au=q.since?' au '+sdy(q.since):'';
+  var tip=(admin?first(nm)+' · ':'')+fmtN(q.tot)+' j de CP'+au+'\nPris : '+fmtN(q.pris)+' j\nPlanifiés : '+fmtN(q.plan)+' j'+(q.pend?' (dont '+fmtN(q.pend)+' j en attente)':'')+'\nÀ poser : '+fmtN(q.apos)+' j';
+  function cell(v,l,sw,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><b>'+fmtN(v)+' j</b><span>'+(sw?'<i class="'+sw+'"></i>':'')+l+'</span></div>';}
+  h+='<div class="mtrack" tabindex="0" role="img" aria-label="'+esc(tip.replace(/\n/g,', '))+'" data-tip="'+esc(tip)+'"><div class="meter">'+
+     segs.map(function(v){return '<i class="'+v[1]+'" style="flex:'+v[0]+' 1 0"></i>';}).join('')+'</div></div>';
+  h+='<div class="dcp-n">'+cell(q.tot,'CP totaux','')+cell(q.pris,'Pris','t-cp mk-ok')+cell(q.plan,'Planifiés','t-cp mk-plan')+cell(q.apos,'À poser','trk-sw',q.apos<0?'key neg':'key')+'</div>';
+  var f=['<span>'+(q.since?'Solde au '+esc(sdy(q.since)):'Solde saisi')+'</span>'];
+  if(q.pend)f.push('<span><i class="t-cp mk-pend"></i>dont '+fmtN(q.pend)+' j en attente</span>');
+  if(q.apos<0)f.push('<span class="neg">dépassement de '+fmtN(-q.apos)+' j</span>');
+  if(extra)f.push(extra);
+  return h+'<div class="dcp-f">'+f.join('<span aria-hidden="true">·</span>')+'</div></div>';
+}
+function dashDirCP(){
+  var d=S.data, dirs=dirsSorted(), T={tot:0,pris:0,plan:0,pend:0,apos:0,n:0};
+  var h='<div class="card dcp-card"><div class="card-h"><div><h2>CP par directeur</h2><div class="sub">CP totaux = pris + planifiés + à poser · planifiés = validés à venir et demandes en attente</div></div></div>';
+  if(!dirs.length)return h+'<div class="empty">Ajoutez vos directeurs dans l\'onglet Directeurs.</div></div>';
+  h+='<div class="dcp-grid">'+dirs.map(function(x){
+    var em=String(x.email||'').toLowerCase(), nm=(x.firstName+' '+(x.lastName||'')).trim();
+    var q=cpQuad(x.counter,d.requests,function(r){return em?String(r.email).toLowerCase()===em:(r.name===nm&&r.restaurant===x.restaurant);},d.today);
+    if(q.tot!=null&&!isNaN(q.tot)){T.tot+=q.tot;T.pris+=q.pris;T.plan+=q.plan;T.pend+=q.pend;T.apos+=q.apos;T.n++;}
+    return cpBox(x,q,true);
+  }).join('')+'</div>';
+  if(T.n)h+='<div class="bal-f"><span>Équipe : <b>'+fmtN(T.tot)+' j</b> au total</span><span><b>'+fmtN(T.pris)+' j</b> pris</span><span><b>'+fmtN(T.plan)+' j</b> planifiés'+(T.pend?' (dont '+fmtN(T.pend)+' j en attente)':'')+'</span><span><b>'+fmtN(T.apos)+' j</b> à poser</span></div>';
+  return h+'</div>';
+}
+
 /* ----- tableau de bord ----- */
 function adminDash(){
   var py=periodStart(S.data.today);
-  return '<div class="dash"><div class="col c-r">'+dashAttention(py)+dashUpcoming()+'</div><div class="col c-l">'+dashBalances()+dashMonths(py)+'</div></div>';
-}
-function dashBalances(){
-  var dirs=dirsSorted(), scale=1, T={taken:0,pending:0,rem:0,n:0};
-  dirs.forEach(function(x){var c=x.counter;if(!c)return;scale=Math.max(scale,c.start,c.taken+c.pending);T.taken+=c.taken;T.pending+=c.pending;T.rem+=c.remaining;T.n++;});
-  var h='<div class="card"><div class="card-h"><div><h2>Soldes CP</h2><div class="sub">Solde saisi, moins les CP validés depuis</div></div><div class="spacer"></div>'+
-    '<div class="legend"><span><i class="sw t-cp mk-ok"></i>Pris</span><span><i class="sw t-cp mk-pend"></i>En attente</span><span><i class="sw trk"></i>Reste</span></div></div>';
-  if(!dirs.length)return h+'<div class="empty">Ajoutez vos directeurs dans l\'onglet Directeurs.</div></div>';
-  dirs.forEach(function(x,i){
-    var c=x.counter, cls='bal'+(i?'':' first');
-    var nm='<div class="nm"><b>'+esc(x.firstName+' '+(x.lastName||''))+'</b><span>'+esc(x.restaurant)+'</span></div>';
-    if(!c){h+='<div class="'+cls+'">'+nm+'<div class="muted" style="font-size:12px">Solde non renseigné</div><div class="val"><button class="btn ghost sm" data-act="dedit" data-t="'+esc(x.token)+'">Renseigner</button></div></div>';return;}
-    var rest=Math.max(0,c.after), used=Math.max(c.start,c.taken+c.pending);
-    var segs=[[c.taken,'t-cp mk-ok'],[c.pending,'t-cp mk-pend'],[rest,'trk']].filter(function(s){return s[0]>0;});
-    var tip=fmtN(c.remaining)+' j restants · '+x.firstName+'\nSolde au '+sdy(c.since)+' : '+fmtN(c.start)+' j\nPris : '+fmtN(c.taken)+' j\nEn attente : '+fmtN(c.pending)+' j\nReste après validation : '+fmtN(c.after)+' j';
-    h+='<div class="'+cls+'">'+nm+
-      '<div class="mtrack" tabindex="0" role="img" aria-label="'+esc(tip.replace(/\n/g,', '))+'" data-tip="'+esc(tip)+'"><div class="meter" style="width:'+(used/scale*100).toFixed(2)+'%">'+
-      segs.map(function(s){return '<i class="'+s[1]+'" style="flex:'+s[0]+' 1 0"></i>';}).join('')+'</div></div>'+
-      '<div class="val'+(c.remaining<0?' neg':'')+'"><b>'+fmtN(c.remaining)+' j</b><span>restants</span></div>'+
-      '<div class="det">'+fmtN(c.start)+' j au '+esc(sdy(c.since))+' · '+fmtN(c.taken)+' j pris'+(c.pending?' · '+fmtN(c.pending)+' j en attente':'')+(c.after<0?' · <span style="color:var(--no)">dépassement de '+fmtN(-c.after)+' j</span>':'')+'</div></div>';
-  });
-  if(T.n)h+='<div class="bal-f"><span>Total : <b>'+fmtN(T.rem)+' j</b> restants</span><span><b>'+fmtN(T.taken)+' j</b> pris</span>'+(T.pending?'<span><b>'+fmtN(T.pending)+' j</b> en attente</span>':'')+'</div>';
-  return h+'</div>';
+  return dashDirCP()+'<div class="dash"><div class="col c-r">'+dashAttention(py)+dashUpcoming()+'</div><div class="col c-l">'+dashMonths(py)+'</div></div>';
 }
 function simult(from,n){
   var act=S.data.requests.filter(function(r){return (r.status==='Validée'||r.status==='En attente')&&r.end>=from;}), out=[], cur=null;
